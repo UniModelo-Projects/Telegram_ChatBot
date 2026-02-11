@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env
+bot.log
+credentials.json
+token.json
+app/assets/INEs/
+
