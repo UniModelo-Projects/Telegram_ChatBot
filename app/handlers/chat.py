@@ -141,8 +141,13 @@ async def chat_entry(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
         reply_text = "¡Hola! 🧸 Soy tu asistente para crear peluches. Para empezar, dime qué tienes en mente. Por ejemplo, 'Quiero hacer un osito de peluche para mi sobrina el próximo martes a las 3pm'."
         await update.message.reply_text(reply_text)
         add_to_history(user_id, "assistant", reply_text)
-        # End the conversation here. The next message will start a new one.
-        return ConversationHandler.END
+        
+        # Now, explicitly ask for the date to start collecting data
+        # This will transition to ASK_DATE
+        reply_text_date = "Para empezar, ¿para qué día te gustaría agendar tu cita para crear tu peluche? 📅"
+        await update.message.reply_text(reply_text_date)
+        add_to_history(user_id, "assistant", reply_text_date)
+        return ASK_DATE # Transition to ASK_DATE
 
     update_data(user_id, extracted_data)
 
@@ -189,13 +194,8 @@ async def ask_title(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     
     add_to_history(user_id, "user", message)
     
+    # Extract data from the message, providing history for context
     extracted_data = await extract_appointment_data(message, history=session["history"])
-    
-    # If the model didn't extract a title, but the user provided a non-empty message,
-    # assume the message itself is the title.
-    if not extracted_data.get("titulo") and message.strip():
-        extracted_data["titulo"] = message.strip()
-
     update_data(user_id, extracted_data)
 
     return await _continue_conversation(update, context, user_id)

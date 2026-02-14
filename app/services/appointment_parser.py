@@ -24,8 +24,8 @@ Reglas estrictas que debes seguir:
 - Interpreta fechas relativas como "mañana", "pasado mañana", "en 3 días", "el próximo lunes". Hoy es {current_date}.
 - Si el usuario no especifica un año, asume el año actual.
 - La hora siempre debe estar en formato de 24 horas (HH:MM).
-- El campo "titulo" solo debe contener el nombre de la persona para quien se agenda la cita. Si el usuario no lo menciona de forma clara y directa como el nombre de la cita, su valor debe ser "Creación Peluche".
-- El campo "personas" solo debe extraerse si el usuario menciona explícitamente un número de personas. Si no se menciona explícitamente, su valor debe ser 1.
+- El campo "titulo" DEBE SER UN NOMBRE PROPIO ESPECÍFICO (ej. "Juan", "María", "Mi peluche especial"). SOLO extrae el nombre si el usuario lo menciona explícitamente como el nombre de la cita o de la persona que agendará. Si el usuario dice frases genéricas como "quiero una cita" o "agendar", NO debes extraer un título. De lo contrario, su valor es null.
+- El campo "personas" DEBE SER UN NÚMERO ENTERO. SOLO extrae el número si el usuario lo menciona explícitamente (ej. "2 personas", "somos 3"). De lo contrario, su valor es null.
 - Si un dato no se encuentra en el texto, su valor en el JSON debe ser `null`.
 - **Prioriza la información del último mensaje del usuario.** No re-extraigas valores de la historia si no son mencionados de nuevo en el último mensaje.
 - **Presta especial atención a los últimos mensajes del usuario** para entender si está corrigiendo información.

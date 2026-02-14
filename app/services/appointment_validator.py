@@ -28,7 +28,7 @@ def validate_appointment(data: dict) -> dict:
 
     # Validar fecha
     if not data.get("fecha"):
-        errors["fecha"] = "¡Claro! Para agendar tu cita, necesito que me digas qué día te gustaría venir. 😉"
+        errors["fecha"] = "Para empezar, ¿para qué día te gustaría agendar tu cita para crear tu peluche? 📅"
     else:
         try:
             date_obj = datetime.fromisoformat(data["fecha"]).date()
