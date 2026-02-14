@@ -28,7 +28,7 @@ def validate_appointment(data: dict) -> dict:
 
     # Validar fecha
     if not data.get("fecha"):
-        errors["fecha"] = "La fecha es obligatoria."
+        errors["fecha"] = "¡Claro! Para agendar tu cita, necesito que me digas qué día te gustaría venir. 😉"
     else:
         try:
             date_obj = datetime.fromisoformat(data["fecha"]).date()
@@ -38,52 +38,55 @@ def validate_appointment(data: dict) -> dict:
             day_of_week_spanish = WEEKDAY_NAMES_ES[date_obj.weekday()]
 
             if date_obj < today:
-                errors["fecha"] = "La fecha no puede estar en el pasado."
+                errors["fecha"] = "¡Oops! Parece que esa fecha ya pasó. ¿Podrías darme una fecha futura? 🗓️"
             elif date_obj > today + timedelta(days=MAX_FUTURE_DAYS):
-                errors["fecha"] = f"No puedes agendar con más de {MAX_FUTURE_DAYS} días de anticipación."
+                errors["fecha"] = f"Puedes agendar con hasta {MAX_FUTURE_DAYS} días de anticipación. ¿Qué te parece una fecha más cercana? 😊"
             elif day_of_week_spanish not in BUSINESS_HOURS:
-                errors["fecha"] = "Lo siento, no trabajamos los fines de semana."
+                errors["fecha"] = "Solo abrimos de Lunes a Viernes. ¿Te gustaría agendar en alguno de esos días?"
 
         except ValueError:
-            errors["fecha"] = "El formato de la fecha debe ser YYYY-MM-DD."
+            errors["fecha"] = "No entendí la fecha. ¿Podrías decírmela de nuevo, por favor?"
 
     # Validar hora
     if not data.get("hora"):
-        errors["hora"] = "La hora es obligatoria."
+        errors["hora"] = "¡Súper! ¿A qué hora te queda bien? Atendemos de 9:00 a 18:00. ⏰"
     else:
         try:
             time_obj = time.fromisoformat(data["hora"])
             
-            # Get Spanish day name from current session data if date is valid
             date_from_session = data.get("fecha")
             day_of_week_spanish_for_time = None
             if date_from_session:
-                date_obj_for_time = datetime.fromisoformat(date_from_session).date()
-                day_of_week_spanish_for_time = WEEKDAY_NAMES_ES[date_obj_for_time.weekday()]
+                try:
+                    date_obj_for_time = datetime.fromisoformat(date_from_session).date()
+                    day_of_week_spanish_for_time = WEEKDAY_NAMES_ES[date_obj_for_time.weekday()]
+                except ValueError:
+                    # If date is invalid, we can't check business hours, but date validation will catch it.
+                    pass
 
             if day_of_week_spanish_for_time and day_of_week_spanish_for_time in BUSINESS_HOURS:
                 open_time, close_time = BUSINESS_HOURS[day_of_week_spanish_for_time]
-                if not (open_time <= time_obj < close_time):
-                    errors["hora"] = f"Nuestro horario es de {open_time.strftime('%H:%M')} a {close_time.strftime('%H:%M')}."
-            # else: If date was invalid or not provided, time validation will proceed without business hours check.
-            # This is acceptable as date validation covers the 'no working days' case.
+                if time_obj == close_time:
+                    errors["hora"] = f"¡Justo a esa hora cerramos! 😅 ¿Podrías elegir una hora antes de las {close_time.strftime('%H:%M')}, por favor?"
+                elif not (open_time <= time_obj < close_time):
+                    errors["hora"] = f"Nuestro horario de creación de peluches es de {open_time.strftime('%H:%M')} a {close_time.strftime('%H:%M')}. ¿Te gustaría elegir una hora dentro de ese rango? 😄"
 
         except ValueError:
-            errors["hora"] = "El formato de la hora debe ser HH:MM."
+            errors["hora"] = "No entendí la hora. ¿Podrías decírmela de nuevo, por favor?"
 
     # Validar título
     if not data.get("titulo"):
-        errors["titulo"] = "El título de la cita es obligatorio."
+        errors["titulo"] = "¡Genial! ¿A nombre de quién agendamos la cita para crear el peluche? 😊"
 
     # Validar número de personas
     if not data.get("personas"):
-        errors["personas"] = "El número de personas es obligatorio."
+        errors["personas"] = "¿Cuántas personas vendrán a crear su peluche? 👥"
     else:
         try:
             personas = int(data["personas"])
             if personas <= 0:
-                errors["personas"] = "El número de personas debe ser un número positivo."
+                errors["personas"] = "El número de creadores de peluches debe ser al menos 1. 😉"
         except (ValueError, TypeError):
-            errors["personas"] = "El número de personas debe ser un número entero."
+            errors["personas"] = "No entendí cuántas personas serán. ¿Podrías decírmelo con un número? 😊"
 
     return errors

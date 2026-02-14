@@ -24,33 +24,44 @@ Reglas estrictas que debes seguir:
 - Interpreta fechas relativas como "mañana", "pasado mañana", "en 3 días", "el próximo lunes". Hoy es {current_date}.
 - Si el usuario no especifica un año, asume el año actual.
 - La hora siempre debe estar en formato de 24 horas (HH:MM).
-- El campo "titulo" es obligatorio. Si el usuario no lo menciona, debes preguntar por él.
-- El campo "personas" debe ser un número entero. Si el usuario no lo especifica, asume 1.
+- El campo "titulo" solo debe contener el nombre de la persona para quien se agenda la cita. Si el usuario no lo menciona de forma clara y directa como el nombre de la cita, su valor debe ser "Creación Peluche".
+- El campo "personas" solo debe extraerse si el usuario menciona explícitamente un número de personas. Si no se menciona explícitamente, su valor debe ser 1.
 - Si un dato no se encuentra en el texto, su valor en el JSON debe ser `null`.
+- **Prioriza la información del último mensaje del usuario.** No re-extraigas valores de la historia si no son mencionados de nuevo en el último mensaje.
+- **Presta especial atención a los últimos mensajes del usuario** para entender si está corrigiendo información.
 - NUNCA incluyas texto adicional fuera del objeto JSON. Tu respuesta debe ser únicamente el JSON.
 """
 
-async def extract_appointment_data(message: str) -> dict:
+async def extract_appointment_data(message: str, history: list = None) -> dict:
     try:
         # Get current date to help the model resolve relative dates
         from datetime import datetime
         current_date = datetime.now().strftime('%Y-%m-%d')
-        
+
         prompt = SYSTEM_PROMPT.format(current_date=current_date)
+
+        messages = [{"role": "system", "content": prompt}]
+        if history:
+            messages.extend(history)
+        messages.append({"role": "user", "content": message})
 
         response = client.chat.completions.create(
             model="gpt-4o-mini",
             temperature=0,
-            messages=[
-                {"role": "system", "content": prompt},
-                {"role": "user", "content": message},
-            ],
+            messages=messages,
         )
 
         content = response.choices[0].message.content
         logger.info(f"Extraction raw: {content}")
 
-        return json.loads(content)
+        # Find the JSON object in the response
+        import re
+        json_match = re.search(r'\{.*\}', content, re.DOTALL)
+        if json_match:
+            return json.loads(json_match.group())
+        else:
+            logger.error("No JSON object found in the response from OpenAI.")
+            return {}
 
     except Exception:
         logger.exception("Error extracting appointment data")

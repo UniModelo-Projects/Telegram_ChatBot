@@ -4,5 +4,5 @@ __pycache__/
 bot.log
 credentials.json
 token.json
-app/assets/INEs/
-
+app/assets/INEs/*.jpg
+app/assets/INEs/*.png
